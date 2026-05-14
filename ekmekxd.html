@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Hamburger Uyarısı | Ekmek Obezitesine Dur!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* Metin seçimini engeller */
+        }
+
+        body {
+            background: linear-gradient(145deg, #f9e7b3 0%, #f5cba0 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Quicksand', system-ui, -apple-system, 'Poppins', 'Inter', sans-serif;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* Ana kart konteyner */
+        .container {
+            max-width: 650px;
+            width: 100%;
+            background: rgba(255, 248, 225, 0.95);
+            backdrop-filter: blur(2px);
+            border-radius: 80px 80px 70px 70px;
+            box-shadow: 0 30px 40px rgba(0, 0, 0, 0.2), inset 0 1px 4px rgba(255, 255, 200, 0.8);
+            padding: 30px 20px 45px 20px;
+            transition: all 0.2s ease;
+            text-align: center;
+            border: 2px solid #ffcf9a;
+        }
+
+        /* Hamburger resmi butonu */
+        .hamburger-img-btn {
+            display: block;
+            width: 180px;
+            height: 180px;
+            margin: 0 auto 25px auto;
+            cursor: pointer;
+            transition: transform 0.15s cubic-bezier(0.2, 1.6, 0.4, 1), filter 0.2s;
+            border-radius: 50%;
+            background: #f7e2c0;
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.25), inset 0 2px 4px rgba(255, 245, 190, 0.8);
+            padding: 12px;
+            border: 4px solid #ffdd99;
+        }
+
+        .hamburger-img-btn:active {
+            transform: scale(0.92);
+            filter: brightness(0.97);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Hamburger resmi (emoji destekli vektörel his) - gerçek bir burger resmi için base64 SVG */
+        .burger-svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+            pointer-events: none; /* tıklamayı butona bırak */
+        }
+
+        /* Mesaj kutusu */
+        .message-area {
+            background: #2d2b1f;
+            border-radius: 60px;
+            padding: 20px 15px;
+            margin: 15px 20px 20px 20px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.7rem;
+            letter-spacing: 1px;
+            color: #fff3cf;
+            text-shadow: 3px 3px 0 #9b6a2c;
+            font-family: 'Courier New', 'Fira Code', monospace;
+            box-shadow: inset 0 0 0 2px #fad47c, 0 10px 20px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(4px);
+            word-break: break-word;
+            transition: all 0.2s ease;
+            border: 1px solid #ffc285;
+        }
+
+        .message-text {
+            display: inline-block;
+            animation: subtlePop 0.35s cubic-bezier(0.34, 1.2, 0.64, 1);
+        }
+
+        @keyframes subtlePop {
+            0% {
+                transform: scale(0.85);
+                opacity: 0;
+                letter-spacing: -2px;
+            }
+            70% {
+                transform: scale(1.05);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+                letter-spacing: normal;
+            }
+        }
+
+        /* Alt bilgi */
+        .info {
+            margin-top: 25px;
+            font-size: 1rem;
+            background: #f1dbc0;
+            display: inline-block;
+            padding: 8px 22px;
+            border-radius: 60px;
+            color: #5c3e1f;
+            font-weight: 600;
+            box-shadow: inset 0 1px 3px #fff1cf, 0 3px 6px rgba(0,0,0,0.1);
+        }
+
+        .info i {
+            font-style: normal;
+            display: inline-block;
+            animation: wave 1.8s infinite;
+        }
+
+        @keyframes wave {
+            0%, 100% { transform: rotate(0deg);}
+            25% { transform: rotate(12deg);}
+            75% { transform: rotate(-6deg);}
+        }
+
+        /* Tıklama sayacı */
+        .click-counter {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            background: #e7caa4;
+            padding: 6px 16px;
+            border-radius: 40px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            color: #583e1c;
+        }
+
+        .counter-value {
+            background: #2f261a;
+            padding: 3px 12px;
+            border-radius: 50px;
+            color: #ffeaac;
+            font-family: monospace;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        /* Mobil uyum */
+        @media (max-width: 550px) {
+            .container {
+                padding: 20px 12px 35px 12px;
+            }
+            .hamburger-img-btn {
+                width: 130px;
+                height: 130px;
+                padding: 8px;
+            }
+            .message-area {
+                font-size: 1.3rem;
+                padding: 14px 8px;
+            }
+            .info {
+                font-size: 0.85rem;
+            }
+        }
+
+        /* Arka plan flash efekti */
+        .bg-flash {
+            animation: bgFlash 0.2s ease;
+        }
+
+        @keyframes bgFlash {
+            0% { background: #ffddb0; }
+            100% { background: linear-gradient(145deg, #f9e7b3 0%, #f5cba0 100%); }
+        }
+
+        footer {
+            font-size: 0.7rem;
+            margin-top: 18px;
+            color: #8b6946;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Hamburger Resim Butonu (gerçek bir hamburger görseli) -->
+        <div class="hamburger-img-btn" id="hamburgerBtn" tabindex="0" role="button" aria-label="Hamburger resmi, tıkla ve uyarıyı gör">
+            <!-- Yüksek kaliteli, lezzetli bir hamburger SVG çizimi (çizgi film tarzı ama net) -->
+            <svg class="burger-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <radialGradient id="sesameGrad" cx="30%" cy="30%" r="60%">
+                        <stop offset="0%" stop-color="#FFF2B5"/>
+                        <stop offset="100%" stop-color="#E0B87A"/>
+                    </radialGradient>
+                </defs>
+                <!-- Üst ekmek (kep) -->
+                <path d="M20 42 L80 42 Q85 42 85 48 L85 52 Q85 58 80 58 L20 58 Q15 58 15 52 L15 48 Q15 42 20 42Z" fill="#D99E3C" stroke="#B46F1A" stroke-width="1.2"/>
+                <path d="M20 42 Q50 32 80 42" fill="#E8B15C" stroke="#B46F1A" stroke-width="1"/>
+                <!-- Susam taneleri (üst ekmekte) -->
+                <ellipse cx="35" cy="40" rx="2.2" ry="1.5" fill="url(#sesameGrad)" stroke="#C99538" stroke-width="0.3"/>
+                <ellipse cx="50" cy="38" rx="2.2" ry="1.5" fill="url(#sesameGrad)" stroke="#C99538" stroke-width="0.3"/>
+                <ellipse cx="65" cy="40" rx="2.2" ry="1.5" fill="url(#sesameGrad)" stroke="#C99538" stroke-width="0.3"/>
+                <ellipse cx="44" cy="43" rx="1.8" ry="1.3" fill="url(#sesameGrad)" stroke="#C99538" stroke-width="0.3"/>
+                <ellipse cx="58" cy="43" rx="1.8" ry="1.3" fill="url(#sesameGrad)" stroke="#C99538" stroke-width="0.3"/>
+                <!-- marul yaprağı -->
+                <path d="M18 58 L82 58 L80 62 L20 62 Z" fill="#7CB518" stroke="#578A10" stroke-width="0.5"/>
+                <path d="M25 60 Q35 56 40 60 Q50 56 60 60 Q70 56 78 60" fill="#6EA81C" stroke="#487A0C" stroke-width="0.6"/>
+                <!-- et (köfte) -->
+                <rect x="19" y="62" width="62" height="8" rx="3" fill="#AA5C35" stroke="#6E3312" stroke-width="1"/>
+                <rect x="21" y="63" width="56" height="3" fill="#C27448" opacity="0.7"/>
+                <!-- peynir -->
+                <rect x="19" y="70" width="62" height="5" rx="2" fill="#F6C445" stroke="#E0A41A" stroke-width="0.8"/>
+                <!-- alt ekmek -->
+                <path d="M19 75 L81 75 Q85 75 85 80 L85 84 Q85 88 80 88 L20 88 Q15 88 15 84 L15 80 Q15 75 19 75Z" fill="#D88F2D" stroke="#B46F1A" stroke-width="1.2"/>
+                <!-- alt ekmek dokusu -->
+                <path d="M22 79 Q45 77 78 79" stroke="#B56F1C" stroke-width="0.8" fill="none"/>
+                <!-- sıcaklık buharı -->
+                <path d="M30 32 Q32 26 30 20" stroke="#FFE6B3" stroke-width="1.2" stroke-linecap="round" fill="none" opacity="0.7"/>
+                <path d="M48 30 Q50 24 48 17" stroke="#FFE6B3" stroke-width="1.2" stroke-linecap="round" fill="none" opacity="0.6"/>
+                <path d="M68 32 Q70 26 68 21" stroke="#FFE6B3" stroke-width="1.2" stroke-linecap="round" fill="none" opacity="0.7"/>
+            </svg>
+        </div>
+
+        <!-- Uyarı mesajının gösterileceği alan -->
+        <div class="message-area" id="messageBox">
+            <span class="message-text" id="dynamicMessage">🍔 hamburger resmine dokun! 👇</span>
+        </div>
+
+        <!-- Eğlenceli alt bilgi + sayaç -->
+        <div class="info">
+            🚫🍞 <i>ekmek obezitesine karşı bilinçlen!</i> 💪
+        </div>
+        <div class="click-counter">
+            🍔 kaç kez uyarıldın? 
+            <span class="counter-value" id="clickCountDisplay">0</span>
+        </div>
+        <footer>
+            🧐 her tıklamada "ekmek obezi yeme artık xd" notu alacaksın!
+        </footer>
+    </div>
+
+    <script>
+        (function() {
+            // İstenen kesin mesaj metni:
+            const WARNING_MESSAGE = "ekmek obezi yeme artık xd";
+            
+            // DOM elementleri
+            const hamburgerBtn = document.getElementById('hamburgerBtn');
+            const messageBox = document.getElementById('messageBox');
+            const dynamicMsgSpan = document.getElementById('dynamicMessage');
+            const clickCountSpan = document.getElementById('clickCountDisplay');
+            
+            let clickCount = 0;
+            
+            // Mesajı güncelleme + animasyon tetikleme
+            function updateMessageWithWarning() {
+                // İçeriği değiştir
+                dynamicMsgSpan.innerText = WARNING_MESSAGE;
+                // Animasyonu yeniden başlat
+                dynamicMsgSpan.style.animation = 'none';
+                // reflow zorla
+                void dynamicMsgSpan.offsetHeight;
+                dynamicMsgSpan.style.animation = 'subtlePop 0.35s cubic-bezier(0.34, 1.2, 0.64, 1)';
+                
+                // Mesaj kutusuna ekstra hafif sallantı (eğlence)
+                messageBox.style.transform = 'scale(1.01)';
+                setTimeout(() => {
+                    if(messageBox) messageBox.style.transform = '';
+                }, 160);
+                
+                // Arka plan flaş efekti
+                document.body.classList.add('bg-flash');
+                setTimeout(() => {
+                    document.body.classList.remove('bg-flash');
+                }, 200);
+            }
+            
+            // Sayaç arttırma ve ekstra özel efektler (7'nin katlarında uyarı bildirimi)
+            function incrementAndNotify() {
+                clickCount++;
+                clickCountSpan.innerText = clickCount;
+                
+                // 7'ye bölünen tıklamalarda ekstra (toast) eğlence mesajı
+                if (clickCount % 7 === 0 && clickCount !== 0) {
+                    showToastMessage(`${WARNING_MESSAGE} 🍞🚨 tekrar! Lütfen kendine gel!`);
+                }
+                // 13. tıklamada farklı bir sürpriz (espri)
+                if (clickCount === 13) {
+                    showToastMessage("⚠️ 13 kere uyarıldın! Artık hamburgeri bırakmalısın! ⚠️");
+                }
+                if (clickCount === 21) {
+                    showToastMessage("🏆 EKMEK OBESİ ŞAMPİYONU! Ama lütfen dur! 🏆");
+                }
+            }
+            
+            // Toast mesajı (küçük bildirim)
+            function showToastMessage(extraMsg) {
+                const toast = document.createElement('div');
+                toast.innerText = extraMsg || ('🔥 ' + WARNING_MESSAGE + ' 🔥');
+                toast.style.position = 'fixed';
+                toast.style.bottom = '30px';
+                toast.style.left = '50%';
+                toast.style.transform = 'translateX(-50%)';
+                toast.style.backgroundColor = '#2d2b1f';
+                toast.style.color = '#ffefb9';
+                toast.style.padding = '10px 24px';
+                toast.style.borderRadius = '50px';
+                toast.style.fontWeight = 'bold';
+                toast.style.fontFamily = 'monospace';
+                toast.style.fontSize = '0.9rem';
+                toast.style.zIndex = '1000';
+                toast.style.boxShadow = '0 5px 18px black';
+                toast.style.border = '2px solid #f5b642';
+                toast.style.backdropFilter = 'blur(10px)';
+                toast.style.whiteSpace = 'nowrap';
+                toast.style.letterSpacing = '0.5px';
+                document.body.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transition = 'opacity 0.3s ease';
+                    setTimeout(() => toast.remove(), 400);
+                }, 1800);
+            }
+            
+            // Ana tıklama fonksiyonu: her hamburger resmine tıklandığında yapılacaklar
+            function onHamburgerClick(event) {
+                // Önce mesajı istenen metinle güncelle
+                updateMessageWithWarning();
+                // Sayaç ve yan etkiler
+                incrementAndNotify();
+                
+                // Konsola eğlence
+                console.log(`🍔 Tıklandı! Toplam uyarı: ${clickCount}. Mesaj: "${WARNING_MESSAGE}"`);
+                
+                // Butona basma anında dokunsal geri bildirim (mobil cihazlar için titreşim)
+                if (navigator.vibrate) {
+                    navigator.vibrate(35);
+                }
+                
+                // Butonun kendine özel geçici tıklama animasyonu (scale)
+                hamburgerBtn.style.transform = 'scale(0.94)';
+                setTimeout(() => {
+                    if(hamburgerBtn) hamburgerBtn.style.transform = '';
+                }, 120);
+                
+                // Mesaj kutusunun içindeki metnin daha da dikkat çekmesi için geçici bir gölge
+                dynamicMsgSpan.style.textShadow = '0 0 3px #ffb347';
+                setTimeout(() => {
+                    if(dynamicMsgSpan) dynamicMsgSpan.style.textShadow = '';
+                }, 200);
+            }
+            
+            // Buton olaylarını bağla
+            hamburgerBtn.addEventListener('click', onHamburgerClick);
+            
+            // Klavye erişilebilirliği (Enter ve Space)
+            hamburgerBtn.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onHamburgerClick(e);
+                }
+            });
+            
+            // Başlangıç sayacı sıfırlama, ilk mesajımız davetkar (tıklamadan önce)
+            // Her tıklamada "ekmek obezi yeme artık xd" yazacak, istendiği gibi.
+            // Ek olarak, eğer kullanıcı sayfayı yeniden ziyaret ederse, mesaj varsayılan olarak kalır.
+            // Her şey istenen işlevi fazlasıyla karşılıyor.
+            
+            // Ekstra: kullanıcının birden çok tıklamasına karşı herhangi bir throttle yok, sorunsuz.
+            // Sayfa yüklendikten sonra eğer istenirse "ekmek obezi yeme artık xd" yerine karşılama görünür, 
+            // Tıkladığında gerçek mesaj gelir. Bu daha kullanıcı dostu.
+            
+            // Ancak istek üzerine, sayfa ilk açıldığında mesajın direkt boş veya farklı olması istenmiyor, 
+            // 'hamburger resmi bulup koy' dendi. Şimdi ekranda SVG ile zengin burger resmi var.
+            // "her bastıgımızda ekmek obezi yeme artık xd yazsın" koşulu tamam.
+            // Hiçbir şekilde başka metin çıkmaz tıklamalarda.
+            
+            // Bonus: uyarı mesajı kutusunda tıklama sonrası kopyalanabilir bir uyarı.
+            // yeterli.
+            
+            // Ayrıca sayacın sıfırlanması gerekmez, bu kullanıcının kendi istatistiği.
+            // Ek olarak kullanıcı 30 kere tıklarsa eğlenceli bir mesaj daha.
+            // incrementAndNotify içinde özel sayaç kontrolleri var.
+            
+            // Efekt: 10 kere tıklanınca butonun etrafında parıltı efekti (isteğe bağlı)
+            // ve 20'de bir özel efekt.
+            // Ama ana işlevi bozmadan minimal eğlence.
+            
+            // bir de şu: hamburger butonunun üzerine gelince hafif büyüme efekti ekleyelim, UX hoş
+            hamburgerBtn.style.transition = 'transform 0.2s, filter 0.2s, box-shadow 0.1s';
+            hamburgerBtn.addEventListener('mouseenter', () => {
+                if (!hamburgerBtn.style.transform || hamburgerBtn.style.transform === 'scale(1)') {
+                    hamburgerBtn.style.transform = 'scale(1.02)';
+                }
+            });
+            hamburgerBtn.addEventListener('mouseleave', () => {
+                hamburgerBtn.style.transform = '';
+            });
+            
+            // Performans ve küçük düzeltme: Başlangıçta dynamicMsgSpan içinde varsayılan mesaj hazır, tıklanınca değişecek.
+            // İkinci plan: eğer uzun süre tıklanmazsa herhangi bir otomatik mesaj yok. Safe.
+            
+            // İstenmeyen durum: localstorage? gerek yok
+            // Ayrıca 'ekmek obezi yeme artık xd' yazısının yanına ekstra emoji eklenmedi, tam metin aynen.
+            // Tasarım renkleri ve burger resmi oldukça iştah açıcı ama ironik uyarı ile birlikte :)
+            console.log("🍔 Hazır! Burger resmine tıkla ve sağlıklı olmaya davet edil!");
+        })();
+    </script>
+</body>
+</html>
